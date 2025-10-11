@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄金矿工</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(to bottom, #87CEEB 0%, #000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        #gameContainer {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: linear-gradient(to bottom, #8B4513 0%, #654321 100%);
+            border: 5px solid #8B7355;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        #scoreBoard {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #FFD700;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #timer {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #FF6347;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #FFD700;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+        #gameOver h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        #gameOver p {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        #restartBtn {
+            background: #FFD700;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        #restartBtn:hover {
+            transform: scale(1.1);
+        }
+        #instructions {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="canvas"></canvas>
+        <div id="scoreBoard">
+            <div>分数: <span id="score">0</span></div>
+            <div>目标: <span id="target">500</span></div>
+        </div>
+        <div id="timer">
+            时间: <span id="time">60</span>秒
+        </div>
+        <div id="instructions">
+            点击鼠标或按空格键放下钩子抓取黄金
+        </div>
+        <div id="gameOver">
+            <h2 id="resultTitle">游戏结束</h2>
+            <p id="finalScore"></p>
+            <button id="restartBtn">重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 600;
+
+        // 游戏状态
+        let gameState = 'playing'; // playing, reeling, gameOver
+        let score = 0;
+        let timeLeft = 60;
+        let targetScore = 500;
+
+        // 矿工位置
+        const miner = {
+            x: canvas.width / 2,
+            y: 80
+        };
+
+        // 钩子
+        const hook = {
+            x: miner.x,
+            y: miner.y,
+            angle: 0,
+            length: 50,
+            speed: 2,
+            maxLength: 500,
+            reelSpeed: 5,
+            caught: null
+        };
+
+        // 物品类型
+        const items = [];
+        const itemTypes = [
+            { type: 'gold', color: '#FFD700', size: 25, value: 100, weight: 1 },
+            { type: 'bigGold', color: '#FFA500', size: 40, value: 250, weight: 2 },
+            { type: 'diamond', color: '#00CED1', size: 20, value: 500, weight: 0.5 },
+            { type: 'rock', color: '#808080', size: 30, value: 10, weight: 3 },
+            { type: 'smallGold', color: '#FFEC8B', size: 15, value: 50, weight: 0.8 }
+        ];
+
+        // 初始化物品
+        function initItems() {
+            items.length = 0;
+            for (let i = 0; i < 15; i++) {
+                const itemType = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+                items.push({
+                    ...itemType,
+                    x: Math.random() * (canvas.width - 100) + 50,
+                    y: Math.random() * (canvas.height - 250) + 200
+                });
+            }
+        }
+
+        // 绘制矿工
+        function drawMiner() {
+            ctx.fillStyle = '#FFA500';
+            ctx.beginPath();
+            ctx.arc(miner.x, miner.y - 20, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(miner.x - 20, miner.y - 10, 40, 30);
+        }
+
+        // 绘制钩子
+        function drawHook() {
+            const hookX = miner.x + Math.cos(hook.angle) * hook.length;
+            const hookY = miner.y + Math.sin(hook.angle) * hook.length;
+
+            // 绘制绳子
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(miner.x, miner.y);
+            ctx.lineTo(hookX, hookY);
+            ctx.stroke();
+
+            // 绘制钩子
+            ctx.fillStyle = '#C0C0C0';
+            ctx.beginPath();
+            ctx.arc(hookX, hookY, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 如果抓到物品，绘制物品
+            if (hook.caught) {
+                ctx.fillStyle = hook.caught.color;
+                ctx.beginPath();
+                ctx.arc(hookX, hookY + hook.caught.size, hook.caught.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 绘制物品
+        function drawItems() {
+            items.forEach(item => {
+                ctx.fillStyle = item.color;
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, item.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 添加光泽效果
+                if (item.type.includes('Gold') || item.type === 'diamond') {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.beginPath();
+                    ctx.arc(item.x - item.size/3, item.y - item.size/3, item.size/3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        // 更新钩子摆动
+        function updateHookSwing() {
+            if (gameState === 'playing') {
+                hook.angle += hook.speed * 0.02;
+                if (hook.angle > Math.PI / 3 || hook.angle < -Math.PI / 3) {
+                    hook.speed *= -1;
+                }
+            }
+        }
+
+        // 发射钩子
+        function shootHook() {
+            if (gameState === 'playing') {
+                gameState = 'shooting';
+            }
+        }
+
+        // 更新钩子发射
+        function updateHookShooting() {
+            if (gameState === 'shooting') {
+                hook.length += 5;
+
+                const hookX = miner.x + Math.cos(hook.angle) * hook.length;
+                const hookY = miner.y + Math.sin(hook.angle) * hook.length;
+
+                // 检查是否碰到物品
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    const dx = hookX - item.x;
+                    const dy = hookY - item.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < item.size + 8) {
+                        hook.caught = item;
+                        items.splice(i, 1);
+                        gameState = 'reeling';
+                        return;
+                    }
+                }
+
+                // 检查是否到达边界
+                if (hook.length > hook.maxLength || hookY > canvas.height) {
+                    gameState = 'reeling';
+                }
+            }
+        }
+
+        // 更新钩子回收
+        function updateHookReeling() {
+            if (gameState === 'reeling') {
+                const reelSpeed = hook.caught ? hook.reelSpeed / hook.caught.weight : hook.reelSpeed;
+                hook.length -= reelSpeed;
+
+                if (hook.length <= 50) {
+                    if (hook.caught) {
+                        score += hook.caught.value;
+                        document.getElementById('score').textContent = score;
+                        hook.caught = null;
+                    }
+                    hook.length = 50;
+                    gameState = 'playing';
+                }
+            }
+        }
+
+        // 更新计时器
+        function updateTimer() {
+            const timerInterval = setInterval(() => {
+                if (gameState !== 'gameOver') {
+                    timeLeft--;
+                    document.getElementById('time').textContent = timeLeft;
+
+                    if (timeLeft <= 0) {
+                        endGame();
+                        clearInterval(timerInterval);
+                    }
+                }
+            }, 1000);
+        }
+
+        // 结束游戏
+        function endGame() {
+            gameState = 'gameOver';
+            const gameOverDiv = document.getElementById('gameOver');
+            const resultTitle = document.getElementById('resultTitle');
+            const finalScore = document.getElementById('finalScore');
+
+            if (score >= targetScore) {
+                resultTitle.textContent = '恭喜通关！';
+                resultTitle.style.color = '#00FF00';
+            } else {
+                resultTitle.textContent = '游戏结束';
+                resultTitle.style.color = '#FF6347';
+            }
+
+            finalScore.textContent = `最终分数: ${score} / ${targetScore}`;
+            gameOverDiv.style.display = 'block';
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            score = 0;
+            timeLeft = 60;
+            gameState = 'playing';
+            hook.length = 50;
+            hook.angle = 0;
+            hook.caught = null;
+            document.getElementById('score').textContent = score;
+            document.getElementById('time').textContent = timeLeft;
+            document.getElementById('gameOver').style.display = 'none';
+            initItems();
+            updateTimer();
+        }
+
+        // 游戏主循环
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawItems();
+            drawMiner();
+            drawHook();
+
+            if (gameState === 'playing') {
+                updateHookSwing();
+            } else if (gameState === 'shooting') {
+                updateHookShooting();
+            } else if (gameState === 'reeling') {
+                updateHookReeling();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 事件监听
+        canvas.addEventListener('click', shootHook);
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                shootHook();
+            }
+        });
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        // 启动游戏
+        initItems();
+        updateTimer();
+        gameLoop();
+    </script>
+</body>
+</html>

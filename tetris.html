@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>俄罗斯方块</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        canvas {
+            border: 2px solid #fff;
+            background: #000;
+        }
+
+        .info-panel {
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+            min-width: 200px;
+        }
+
+        .info-panel h3 {
+            margin-top: 0;
+            color: #4CAF50;
+        }
+
+        .score-display {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .controls {
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .game-over {
+            color: #ff4444;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <canvas id="gameCanvas" width="300" height="600"></canvas>
+        <div class="info-panel">
+            <h3>俄罗斯方块</h3>
+            <div class="score-display">
+                <div>得分: <span id="score">0</span></div>
+                <div>等级: <span id="level">1</span></div>
+                <div>行数: <span id="lines">0</span></div>
+            </div>
+            <div class="controls">
+                <h4>操作说明:</h4>
+                <div>← → 左右移动</div>
+                <div>↓ 加速下落</div>
+                <div>↑ 旋转方块</div>
+                <div>空格 暂停/继续</div>
+            </div>
+            <button id="startBtn">开始游戏</button>
+            <button id="pauseBtn" style="display: none;">暂停</button>
+            <div id="gameOver" class="game-over" style="display: none;">
+                游戏结束!
+                <br>
+                按开始键重新开始
+            </div>
+        </div>
+    </div>
+
+    <script src="tetris.js"></script>
+</body>
+</html>
