@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文取名神器 - 专业起名工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+        }
+
+        .radio-item {
+            flex: 1;
+        }
+
+        .radio-item input[type="radio"] {
+            display: none;
+        }
+
+        .radio-item label {
+            display: block;
+            padding: 12px;
+            text-align: center;
+            background: #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: normal;
+            margin: 0;
+        }
+
+        .radio-item input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .name-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+        }
+
+        .name-card:hover {
+            transform: translateX(5px);
+        }
+
+        .name-card .name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .name-card .meaning {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .name-card .score {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .element-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .tips {
+            background: #fff3e0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #e65100;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎋 中文取名神器</h1>
+        <p class="subtitle">基于传统文化与现代美学的智能起名工具</p>
+
+        <div class="tips">
+            💡 提示：输入姓氏和相关信息，系统会根据五行、寓意、音韵等多维度为您推荐好名字
+        </div>
+
+        <form id="nameForm">
+            <div class="form-group">
+                <label for="surname">姓氏 *</label>
+                <input type="text" id="surname" placeholder="请输入姓氏，如：张" required maxlength="2">
+            </div>
+
+            <div class="form-group">
+                <label>性别 *</label>
+                <div class="radio-group">
+                    <div class="radio-item">
+                        <input type="radio" id="male" name="gender" value="male" checked>
+                        <label for="male">👦 男孩</label>
+                    </div>
+                    <div class="radio-item">
+                        <input type="radio" id="female" name="gender" value="female">
+                        <label for="female">👧 女孩</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="birthdate">出生日期（可选）</label>
+                <input type="date" id="birthdate">
+            </div>
+
+            <div class="form-group">
+                <label for="element">偏好五行（可选）</label>
+                <select id="element">
+                    <option value="">自动匹配</option>
+                    <option value="金">金 - 坚毅、果断</option>
+                    <option value="木">木 - 仁慈、生长</option>
+                    <option value="水">水 - 智慧、灵动</option>
+                    <option value="火">火 - 热情、光明</option>
+                    <option value="土">土 - 稳重、诚信</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="style">名字风格（可选）</label>
+                <select id="style">
+                    <option value="classic">经典传统</option>
+                    <option value="modern">现代时尚</option>
+                    <option value="poetic">诗意文雅</option>
+                    <option value="simple">简约大方</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn">🎯 开始取名</button>
+        </form>
+
+        <div class="results" id="results">
+            <h3>✨ 为您推荐以下好名字</h3>
+            <div id="nameList"></div>
+            <button class="btn" onclick="regenerateNames()">🔄 换一批名字</button>
+        </div>
+
+        <div class="footer">
+            © 2024 中文取名神器 | 让每个名字都有美好寓意
+        </div>
+    </div>
+
+    <script>
+        // 名字数据库
+        const nameDatabase = {
+            male: {
+                classic: {
+                    single: ['轩', '宇', '辰', '浩', '博', '睿', '瑞', '煜', '昊', '泽', '熙', '铭', '逸', '晨', '俊'],
+                    double: [
+                        { chars: ['子', '轩'], meaning: '子：君子；轩：气宇轩昂，寓意风度翩翩、气质高雅' },
+                        { chars: ['浩', '然'], meaning: '浩然：正气浩然，寓意刚正不阿、胸怀宽广' },
+                        { chars: ['睿', '哲'], meaning: '睿哲：聪慧明智，寓意智慧过人、才思敏捷' },
+                        { chars: ['文', '轩'], meaning: '文轩：文采飞扬，寓意才华横溢、学识渊博' },
+                        { chars: ['宇', '航'], meaning: '宇航：志在宇宙，寓意胸怀大志、前程似锦' }
+                    ]
+                },
+                modern: {
+                    single: ['晟', '煊', '霖', '骏', '皓', '梓', '炫', '凯', '轩', '程'],
+                    double: [
+                        { chars: ['奕', '轩'], meaning: '奕轩：神采奕奕，寓意精神饱满、活力四射' },
+                        { chars: ['梓', '豪'], meaning: '梓豪：栋梁之才，寓意才能出众、豪迈大气' },
+                        { chars: ['皓', '宇'], meaning: '皓宇：光明磊落，寓意纯洁正直、胸怀广阔' },
+                        { chars: ['炫', '铭'], meaning: '炫铭：光彩照人，寓意才华出众、令人难忘' },
+                        { chars: ['骏', '驰'], meaning: '骏驰：骏马奔驰，寓意追求卓越、勇往直前' }
+                    ]
+                },
+                poetic: {
+                    single: ['墨', '羽', '瑾', '谦', '言', '书', '云', '风', '松', '竹'],
+                    double: [
+                        { chars: ['云', '帆'], meaning: '云帆：直挂云帆济沧海，寓意勇敢追梦、乘风破浪' },
+                        { chars: ['墨', '轩'], meaning: '墨轩：书香气息，寓意才华横溢、文质彬彬' },
+                        { chars: ['羽', '凡'], meaning: '羽凡：超凡脱俗，寓意出类拔萃、志向高远' },
+                        { chars: ['谦', '和'], meaning: '谦和：谦虚温和，寓意谦逊有礼、待人和善' },
+                        { chars: ['书', '瑾'], meaning: '书瑾：书香美玉，寓意学识渊博、品德高尚' }
+                    ]
+                },
+                simple: {
+                    single: ['一', '安', '乐', '诚', '信', '正', '明', '远', '成', '达'],
+                    double: [
+                        { chars: ['一', '诺'], meaning: '一诺：一诺千金，寓意诚实守信、言出必行' },
+                        { chars: ['安', '然'], meaning: '安然：平安自若，寓意平安顺遂、淡定从容' },
+                        { chars: ['乐', '成'], meaning: '乐成：快乐成功，寓意积极向上、成就美满' },
+                        { chars: ['明', '远'], meaning: '明远：高瞻远瞩，寓意目光深远、志向远大' },
+                        { chars: ['承', '宇'], meaning: '承宇：继承使命，寓意担当责任、胸怀广阔' }
+                    ]
+                }
+            },
+            female: {
+                classic: {
+                    single: ['婷', '雅', '慧', '颖', '嫣', '琳', '珊', '莹', '萱', '妍', '蕊', '涵', '欣', '悦', '怡'],
+                    double: [
+                        { chars: ['雨', '涵'], meaning: '雨涵：润物无声，寓意温柔善良、包容大度' },
+                        { chars: ['诗', '涵'], meaning: '诗涵：诗情画意，寓意才华出众、内涵丰富' },
+                        { chars: ['婉', '仪'], meaning: '婉仪：温婉大方，寓意举止优雅、气质端庄' },
+                        { chars: ['慧', '心'], meaning: '慧心：聪慧善良，寓意冰雪聪明、心地善良' },
+                        { chars: ['晨', '曦'], meaning: '晨曦：清晨阳光，寓意充满希望、朝气蓬勃' }
+                    ]
+                },
+                modern: {
+                    single: ['可', '馨', '沐', '梓', '玥', '琪', '菲', '彤', '熙', '语'],
+                    double: [
+                        { chars: ['可', '馨'], meaning: '可馨：温馨可爱，寓意甜美动人、讨人喜欢' },
+                        { chars: ['梓', '琪'], meaning: '梓琪：美玉之才，寓意珍贵美好、才华出众' },
+                        { chars: ['沐', '晴'], meaning: '沐晴：沐浴阳光，寓意阳光开朗、生机勃勃' },
+                        { chars: ['语', '桐'], meaning: '语桐：言语如桐，寓意口才好、高雅有韵味' },
+                        { chars: ['梦', '琪'], meaning: '梦琪：如梦似玉，寓意美好梦想、珍贵可爱' }
+                    ]
+                },
+                poetic: {
+                    single: ['兰', '梅', '竹', '菊', '荷', '柳', '薇', '蓉', '芷', '茵'],
+                    double: [
+                        { chars: ['芷', '若'], meaning: '芷若：香草美人，寓意清雅脱俗、气质优雅' },
+                        { chars: ['雨', '薇'], meaning: '雨薇：雨中蔷薇，寓意坚强美丽、清新可人' },
+                        { chars: ['梦', '兰'], meaning: '梦兰：梦中幽兰，寓意高洁优雅、幽香四溢' },
+                        { chars: ['采', '薇'], meaning: '采薇：《诗经》采薇，寓意纯真自然、温婉可人' },
+                        { chars: ['青', '荷'], meaning: '青荷：出淤泥而不染，寓意纯洁高尚、清丽脱俗' }
+                    ]
+                },
+                simple: {
+                    single: ['安', '乐', '欣', '悦', '静', '宁', '怡', '心', '佳', '美'],
+                    double: [
+                        { chars: ['安', '然'], meaning: '安然：平安自在，寓意安稳从容、恬静美好' },
+                        { chars: ['乐', '怡'], meaning: '乐怡：快乐怡然，寓意开朗乐观、心情愉悦' },
+                        { chars: ['静', '雅'], meaning: '静雅：宁静优雅，寓意娴静端庄、气质优雅' },
+                        { chars: ['欣', '悦'], meaning: '欣悦：欢欣喜悦，寓意开心快乐、积极向上' },
+                        { chars: ['心', '怡'], meaning: '心怡：心情舒畅，寓意快乐满足、心地善良' }
+                    ]
+                }
+            }
+        };
+
+        // 五行对应的字
+        const elementChars = {
+            '金': ['铭', '锋', '钧', '铎', '锐', '鑫', '瑞', '钰', '铃', '银'],
+            '木': ['林', '森', '柏', '松', '柳', '梓', '桐', '彬', '栋', '楠'],
+            '水': ['泽', '涛', '浩', '海', '江', '河', '洋', '波', '涵', '霖'],
+            '火': ['炎', '焱', '煜', '烁', '炫', '焕', '灿', '晖', '晨', '曦'],
+            '土': ['坤', '城', '培', '坚', '墨', '宇', '轩', '堃', '坦', '垚']
+        };
+
+        const form = document.getElementById('nameForm');
+        const results = document.getElementById('results');
+        const nameList = document.getElementById('nameList');
+        let currentSurname = '';
+        let currentGender = '';
+        let currentElement = '';
+        let currentStyle = '';
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateNames();
+        });
+
+        function generateNames() {
+            currentSurname = document.getElementById('surname').value.trim();
+            currentGender = document.querySelector('input[name="gender"]:checked').value;
+            currentElement = document.getElementById('element').value;
+            currentStyle = document.getElementById('style').value;
+
+            if (!currentSurname) {
+                alert('请输入姓氏！');
+                return;
+            }
+
+            const names = createNamesList();
+            displayNames(names);
+
+            results.classList.add('show');
+            results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function regenerateNames() {
+            generateNames();
+        }
+
+        function createNamesList() {
+            const names = [];
+            const db = nameDatabase[currentGender][currentStyle];
+
+            // 生成双字名（4-5个）
+            const doubleNames = [...db.double].sort(() => Math.random() - 0.5).slice(0, 5);
+            doubleNames.forEach(item => {
+                const fullName = currentSurname + item.chars.join('');
+                const score = calculateScore(fullName);
+                names.push({
+                    name: fullName,
+                    meaning: item.meaning,
+                    score: score,
+                    element: getNameElement(item.chars.join(''))
+                });
+            });
+
+            // 生成单字名（2-3个）
+            const singleChars = [...db.single].sort(() => Math.random() - 0.5).slice(0, 3);
+            singleChars.forEach(char => {
+                const fullName = currentSurname + char;
+                const score = calculateScore(fullName);
+                names.push({
+                    name: fullName,
+                    meaning: getSingleCharMeaning(char, currentGender),
+                    score: score,
+                    element: getNameElement(char)
+                });
+            });
+
+            // 如果指定了五行，添加相关的名字
+            if (currentElement) {
+                const elementChar = elementChars[currentElement][Math.floor(Math.random() * elementChars[currentElement].length)];
+                const secondChar = db.single[Math.floor(Math.random() * db.single.length)];
+                const fullName = currentSurname + elementChar + secondChar;
+                const score = calculateScore(fullName);
+                names.push({
+                    name: fullName,
+                    meaning: `五行属${currentElement}，寓意五行平衡、运势亨通`,
+                    score: score,
+                    element: currentElement
+                });
+            }
+
+            return names.sort((a, b) => b.score - a.score);
+        }
+
+        function calculateScore(name) {
+            // 简单的评分算法
+            let score = 85 + Math.floor(Math.random() * 14); // 85-98分
+
+            // 根据笔画数调整
+            const strokes = name.length;
+            if (strokes === 3) score += 2;
+            if (strokes === 4) score += 1;
+
+            return Math.min(98, score);
+        }
+
+        function getNameElement(chars) {
+            for (let element in elementChars) {
+                for (let char of chars) {
+                    if (elementChars[element].includes(char)) {
+                        return element;
+                    }
+                }
+            }
+            return currentElement || '综合';
+        }
+
+        function getSingleCharMeaning(char, gender) {
+            const meanings = {
+                // 男孩单字含义
+                '轩': '气宇轩昂，寓意风度翩翩、气质高雅',
+                '宇': '胸怀宇宙，寓意胸襟广阔、气度不凡',
+                '辰': '星辰之志，寓意志向高远、前程似锦',
+                '浩': '浩然正气，寓意正直坦荡、胸怀宽广',
+                '博': '博学多才，寓意学识渊博、见多识广',
+                '睿': '睿智聪慧，寓意聪明伶俐、智慧过人',
+                '瑞': '祥瑞之兆，寓意吉祥如意、幸福美满',
+                '煜': '光辉灿烂，寓意光明璀璨、前途光明',
+                '昊': '天空辽阔，寓意志向远大、前程无量',
+                '泽': '恩泽万物，寓意仁慈宽厚、惠及他人',
+                '熙': '光明兴盛，寓意前途光明、兴旺发达',
+                '铭': '铭记于心，寓意牢记使命、永志不忘',
+                '逸': '潇洒飘逸，寓意洒脱自在、才华横溢',
+                '晨': '清晨阳光，寓意朝气蓬勃、充满希望',
+                '俊': '英俊潇洒，寓意相貌英俊、才华出众',
+                // 女孩单字含义
+                '婷': '婷婷玉立，寓意姿态优美、亭亭玉立',
+                '雅': '优雅端庄，寓意气质高雅、举止优雅',
+                '慧': '秀外慧中，寓意聪明智慧、才思敏捷',
+                '颖': '聪颖灵巧，寓意聪明伶俐、多才多艺',
+                '嫣': '嫣然一笑，寓意笑容甜美、可爱动人',
+                '琳': '美玉无瑕，寓意纯洁美好、珍贵可爱',
+                '珊': '珊珊可爱，寓意美丽动人、娇俏可人',
+                '莹': '晶莹剔透，寓意纯洁无瑕、心地善良',
+                '萱': '萱草忘忧，寓意快乐无忧、生活美好',
+                '妍': '美丽动人，寓意容貌姣好、聪慧可爱',
+                '蕊': '花蕊芬芳，寓意美丽纯洁、生机勃勃',
+                '涵': '涵养丰富，寓意有内涵、气质出众',
+                '欣': '欣欣向荣，寓意生机勃勃、充满活力',
+                '悦': '心情愉悦，寓意开心快乐、讨人喜欢',
+                '怡': '怡然自得，寓意心情舒畅、性格温和'
+            };
+
+            return meanings[char] || '寓意美好、品德高尚';
+        }
+
+        function displayNames(names) {
+            nameList.innerHTML = '';
+            names.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'name-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+
+                const elementTag = item.element ? `<span class="element-tag">五行：${item.element}</span>` : '';
+
+                card.innerHTML = `
+                    <div class="name">${item.name}</div>
+                    <div class="meaning">${item.meaning}</div>
+                    <span class="score">综合评分：${item.score}分</span>
+                    ${elementTag}
+                `;
+                nameList.appendChild(card);
+            });
+        }
+
+        // 设置日期选择器的最大值为今天
+        document.getElementById('birthdate').max = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片处理工具箱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .tool-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .tool-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .tool-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+
+        .tool-description {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .tool-card.compress .tool-icon { color: #667eea; }
+        .tool-card.remove-bg .tool-icon { color: #48bb78; }
+        .tool-card.recognize .tool-icon { color: #ed8936; }
+        .tool-card.ai-generate .tool-icon { color: #9f7aea; }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 36px;
+            }
+
+            .tools-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        /* 功能页面样式 */
+        .page-container {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .page-container.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            background: #f7fafc;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #edf2f7;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #a0aec0;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview-area {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-area.active {
+            display: block;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .home-view {
+            display: block;
+        }
+
+        .home-view.hidden {
+            display: none;
+        }
+
+        .result-area {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .result-area.active {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页视图 -->
+        <div class="home-view" id="homeView">
+            <header>
+                <h1>🎨 图片处理工具箱</h1>
+                <p class="subtitle">强大的在线图片处理工具，完全免费</p>
+            </header>
+
+            <div class="tools-grid">
+                <div class="tool-card compress" onclick="openTool('compress')">
+                    <span class="tool-icon">🗜️</span>
+                    <h2 class="tool-title">图片压缩</h2>
+                    <p class="tool-description">高效压缩图片大小，保持画质清晰，节省存储空间</p>
+                </div>
+
+                <div class="tool-card remove-bg" onclick="openTool('removeBg')">
+                    <span class="tool-icon">✂️</span>
+                    <h2 class="tool-title">抠图去背景</h2>
+                    <p class="tool-description">智能识别主体，一键去除背景，制作透明图片</p>
+                </div>
+
+                <div class="tool-card recognize" onclick="openTool('recognize')">
+                    <span class="tool-icon">🔍</span>
+                    <h2 class="tool-title">图片识别</h2>
+                    <p class="tool-description">AI智能识别图片内容，提取文字和物体信息</p>
+                </div>
+
+                <div class="tool-card ai-generate" onclick="openTool('aiGenerate')">
+                    <span class="tool-icon">🎨</span>
+                    <h2 class="tool-title">AI 生图</h2>
+                    <p class="tool-description">输入描述，AI自动生成精美图片</p>
+                </div>
+            </div>
+
+            <footer>
+                <p>© 2025 图片处理工具箱 | 所有功能完全免费</p>
+            </footer>
+        </div>
+
+        <!-- 图片压缩页面 -->
+        <div class="page-container" id="compressPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="backToHome()">← 返回</button>
+                <h2 class="page-title">图片压缩</h2>
+            </div>
+
+            <div class="upload-area" id="compressUploadArea" onclick="document.getElementById('compressFileInput').click()">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">点击或拖拽图片到这里</div>
+                <div class="upload-hint">支持 JPG、PNG、WEBP 格式</div>
+            </div>
+            <input type="file" id="compressFileInput" accept="image/*">
+
+            <div class="preview-area" id="compressPreview">
+                <h3>原图预览</h3>
+                <img class="preview-image" id="compressPreviewImage">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="compressImage()">开始压缩</button>
+                    <button class="btn btn-secondary" onclick="resetCompress()">重新选择</button>
+                </div>
+            </div>
+
+            <div class="loading" id="compressLoading">
+                <div class="spinner"></div>
+                <p>正在压缩图片...</p>
+            </div>
+
+            <div class="result-area" id="compressResult">
+                <h3>压缩完成</h3>
+                <p id="compressInfo"></p>
+                <img class="preview-image" id="compressResultImage">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="downloadCompressed()">下载图片</button>
+                    <button class="btn btn-secondary" onclick="resetCompress()">继续压缩</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 抠图去背景页面 -->
+        <div class="page-container" id="removeBgPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="backToHome()">← 返回</button>
+                <h2 class="page-title">抠图去背景</h2>
+            </div>
+
+            <div class="upload-area" onclick="document.getElementById('removeBgFileInput').click()">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">点击或拖拽图片到这里</div>
+                <div class="upload-hint">支持 JPG、PNG 格式</div>
+            </div>
+            <input type="file" id="removeBgFileInput" accept="image/*">
+
+            <div class="preview-area" id="removeBgPreview">
+                <h3>原图预览</h3>
+                <img class="preview-image" id="removeBgPreviewImage">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="removeBg()">开始抠图</button>
+                    <button class="btn btn-secondary" onclick="resetRemoveBg()">重新选择</button>
+                </div>
+            </div>
+
+            <div class="loading" id="removeBgLoading">
+                <div class="spinner"></div>
+                <p>正在处理图片...</p>
+            </div>
+
+            <div class="result-area" id="removeBgResult">
+                <h3>抠图完成</h3>
+                <img class="preview-image" id="removeBgResultImage">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="downloadRemoveBg()">下载图片</button>
+                    <button class="btn btn-secondary" onclick="resetRemoveBg()">继续抠图</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片识别页面 -->
+        <div class="page-container" id="recognizePage">
+            <div class="page-header">
+                <button class="back-btn" onclick="backToHome()">← 返回</button>
+                <h2 class="page-title">图片识别</h2>
+            </div>
+
+            <div class="upload-area" onclick="document.getElementById('recognizeFileInput').click()">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">点击或拖拽图片到这里</div>
+                <div class="upload-hint">支持 JPG、PNG 格式</div>
+            </div>
+            <input type="file" id="recognizeFileInput" accept="image/*">
+
+            <div class="preview-area" id="recognizePreview">
+                <h3>图片预览</h3>
+                <img class="preview-image" id="recognizePreviewImage">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="recognizeImage()">开始识别</button>
+                    <button class="btn btn-secondary" onclick="resetRecognize()">重新选择</button>
+                </div>
+            </div>
+
+            <div class="loading" id="recognizeLoading">
+                <div class="spinner"></div>
+                <p>正在识别图片...</p>
+            </div>
+
+            <div class="result-area" id="recognizeResult">
+                <h3>识别结果</h3>
+                <div id="recognizeResultText"></div>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="resetRecognize()">继续识别</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 生图页面 -->
+        <div class="page-container" id="aiGeneratePage">
+            <div class="page-header">
+                <button class="back-btn" onclick="backToHome()">← 返回</button>
+                <h2 class="page-title">AI 生图</h2>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #2d3748;">输入图片描述</label>
+                <textarea id="aiPrompt" style="width: 100%; padding: 15px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 16px; min-height: 120px; resize: vertical;" placeholder="例如：一只可爱的橘猫坐在窗台上，阳光洒在它身上，背景是蓝天白云..."></textarea>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="generateImage()">生成图片</button>
+            </div>
+
+            <div class="loading" id="aiGenerateLoading">
+                <div class="spinner"></div>
+                <p>AI 正在创作中...</p>
+            </div>
+
+            <div class="result-area" id="aiGenerateResult">
+                <h3>生成结果</h3>
+                <img class="preview-image" id="aiGenerateResultImage">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="downloadAiImage()">下载图片</button>
+                    <button class="btn btn-secondary" onclick="resetAiGenerate()">继续生成</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTool = null;
+        let currentImage = null;
+        let compressedImage = null;
+
+        // 打开工具页面
+        function openTool(tool) {
+            currentTool = tool;
+            document.getElementById('homeView').classList.add('hidden');
+
+            const pages = {
+                'compress': 'compressPage',
+                'removeBg': 'removeBgPage',
+                'recognize': 'recognizePage',
+                'aiGenerate': 'aiGeneratePage'
+            };
+
+            document.getElementById(pages[tool]).classList.add('active');
+        }
+
+        // 返回首页
+        function backToHome() {
+            document.getElementById('homeView').classList.remove('hidden');
+            document.querySelectorAll('.page-container').forEach(page => {
+                page.classList.remove('active');
+            });
+            currentTool = null;
+        }
+
+        // 图片压缩功能
+        document.getElementById('compressFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                currentImage = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('compressPreviewImage').src = e.target.result;
+                    document.getElementById('compressPreview').classList.add('active');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function compressImage() {
+            document.getElementById('compressLoading').classList.add('active');
+            document.getElementById('compressPreview').classList.remove('active');
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+
+            img.onload = function() {
+                // 设置压缩后的尺寸（最大宽度1920px）
+                let width = img.width;
+                let height = img.height;
+                const maxWidth = 1920;
+
+                if (width > maxWidth) {
+                    height = (height * maxWidth) / width;
+                    width = maxWidth;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // 压缩质量为0.7
+                canvas.toBlob(function(blob) {
+                    const originalSize = (currentImage.size / 1024).toFixed(2);
+                    const compressedSize = (blob.size / 1024).toFixed(2);
+                    const ratio = ((1 - blob.size / currentImage.size) * 100).toFixed(1);
+
+                    compressedImage = blob;
+
+                    document.getElementById('compressLoading').classList.remove('active');
+                    document.getElementById('compressResult').classList.add('active');
+                    document.getElementById('compressResultImage').src = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('compressInfo').textContent =
+                        `原始大小: ${originalSize} KB | 压缩后: ${compressedSize} KB | 压缩率: ${ratio}%`;
+                }, 'image/jpeg', 0.7);
+            };
+
+            img.src = document.getElementById('compressPreviewImage').src;
+        }
+
+        function downloadCompressed() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(compressedImage);
+            a.download = 'compressed_' + Date.now() + '.jpg';
+            a.click();
+        }
+
+        function resetCompress() {
+            document.getElementById('compressPreview').classList.remove('active');
+            document.getElementById('compressResult').classList.remove('active');
+            document.getElementById('compressFileInput').value = '';
+            currentImage = null;
+            compressedImage = null;
+        }
+
+        // 抠图去背景功能（示例实现）
+        document.getElementById('removeBgFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('removeBgPreviewImage').src = e.target.result;
+                    document.getElementById('removeBgPreview').classList.add('active');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function removeBg() {
+            document.getElementById('removeBgLoading').classList.add('active');
+            document.getElementById('removeBgPreview').classList.remove('active');
+
+            // 这里需要集成真实的抠图API，目前仅作示例
+            setTimeout(() => {
+                alert('抠图功能需要集成第三方 API（如 remove.bg）或使用本地 AI 模型');
+                document.getElementById('removeBgLoading').classList.remove('active');
+                document.getElementById('removeBgPreview').classList.add('active');
+            }, 1500);
+        }
+
+        function resetRemoveBg() {
+            document.getElementById('removeBgPreview').classList.remove('active');
+            document.getElementById('removeBgResult').classList.remove('active');
+            document.getElementById('removeBgFileInput').value = '';
+        }
+
+        // 图片识别功能
+        document.getElementById('recognizeFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('recognizePreviewImage').src = e.target.result;
+                    document.getElementById('recognizePreview').classList.add('active');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function recognizeImage() {
+            document.getElementById('recognizeLoading').classList.add('active');
+            document.getElementById('recognizePreview').classList.remove('active');
+
+            // 这里需要集成图片识别API
+            setTimeout(() => {
+                alert('图片识别功能需要集成 AI 识别 API（如百度AI、腾讯云、阿里云等）');
+                document.getElementById('recognizeLoading').classList.remove('active');
+                document.getElementById('recognizePreview').classList.add('active');
+            }, 1500);
+        }
+
+        function resetRecognize() {
+            document.getElementById('recognizePreview').classList.remove('active');
+            document.getElementById('recognizeResult').classList.remove('active');
+            document.getElementById('recognizeFileInput').value = '';
+        }
+
+        // AI 生图功能
+        function generateImage() {
+            const prompt = document.getElementById('aiPrompt').value.trim();
+            if (!prompt) {
+                alert('请输入图片描述');
+                return;
+            }
+
+            document.getElementById('aiGenerateLoading').classList.add('active');
+
+            // 这里需要集成AI生图API
+            setTimeout(() => {
+                alert('AI 生图功能需要集成 AI 图像生成 API（如 Stable Diffusion、DALL-E 等）');
+                document.getElementById('aiGenerateLoading').classList.remove('active');
+            }, 1500);
+        }
+
+        function resetAiGenerate() {
+            document.getElementById('aiGenerateResult').classList.remove('active');
+            document.getElementById('aiPrompt').value = '';
+        }
+
+        // 拖拽上传功能
+        document.querySelectorAll('.upload-area').forEach(area => {
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('dragover');
+            });
+
+            area.addEventListener('dragleave', () => {
+                area.classList.remove('dragover');
+            });
+
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const input = area.parentElement.querySelector('input[type="file"]');
+                    if (input) {
+                        input.files = files;
+                        input.dispatchEvent(new Event('change'));
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
